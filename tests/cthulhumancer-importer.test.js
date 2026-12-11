@@ -265,3 +265,40 @@ test('Unarmed and Mnvr are added unless a weapon with their CoC ID is already th
   globalThis.game.CoC7.guessItems = async () => ({})
   assert.deepEqual(await HHCthulhumancerActorImporter.extractStandardWeapons([], { source: '' }), [])
 })
+
+test('the imported investigator has its maximum Sanity calculated automatically', async () => {
+  const Importer = HHCthulhumancerActorImporter
+  const saved = {
+    globals: { CONFIG: globalThis.CONFIG, game: globalThis.game, ui: globalThis.ui, Actor: globalThis.Actor },
+    isNewerVersion: foundry.utils.isNewerVersion,
+    steps: { extractSkills: Importer.extractSkills, extractItems: Importer.extractItems, extractGear: Importer.extractGear, extractStandardWeapons: Importer.extractStandardWeapons, applyTokenizerImages: Importer.applyTokenizerImages }
+  }
+  const created = []
+  try {
+    globalThis.CONFIG = { debug: {} }
+    globalThis.game = { version: '13.351', CoC7: { createImportCharactersFolderIfNotExists: async () => ({ id: 'folder' }) } }
+    globalThis.ui = { notifications: { info: () => ({ update: () => {} }) } }
+    globalThis.Actor = { create: async (data) => { created.push(data); return null } }
+    foundry.utils.isNewerVersion = () => true
+    Importer.extractSkills = async () => []
+    Importer.extractItems = async () => []
+    Importer.extractGear = async () => []
+    Importer.extractStandardWeapons = async () => []
+    Importer.applyTokenizerImages = async () => {}
+    await Importer.createActorFromCthulhumancer({
+      _cthulhumancer: {},
+      name: 'Investigator',
+      type: 'character',
+      system: { attribs: { san: { value: 60, max: 99, auto: false } } },
+      items: []
+    }, { source: '' })
+    assert.equal(created.length, 1)
+    assert.deepEqual(created[0].system.attribs.san, { value: 60, max: 99, auto: true })
+    await Importer.createActorFromCthulhumancer({ _cthulhumancer: {}, name: 'Investigator', type: 'character', items: [] }, { source: '' })
+    assert.equal(created[1].system.attribs.san.auto, true)
+  } finally {
+    Object.assign(globalThis, saved.globals)
+    foundry.utils.isNewerVersion = saved.isNewerVersion
+    Object.assign(Importer, saved.steps)
+  }
+})
