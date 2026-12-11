@@ -36,6 +36,7 @@ The investigator is created in the **Imported characters** folder and its sheet 
 - **Weapons** are linked to the investigator's skills, adding the skill if the investigator doesn't have it.
 - **Unarmed and Mnvr**, the system's Fighting (Brawl) weapons for attacking barehanded and for manoeuvres, are added to every investigator who doesn't already have them.
 - **Firearms** come loaded with a full magazine.
+- **Maximum Sanity** is calculated by the system, so it drops as Cthulhu Mythos rises.
 - **Portrait and token** come from [Tokenizer](https://foundryvtt.com/packages/vtta-tokenizer) when the export has only the default image. The module looks for files named after the investigator with `Avatar` or `Token` in their name, in Tokenizer's upload folder and in each folder in `tokenizer/`. The dynamic token ring follows Tokenizer's own setting.
 
 ## Languages.

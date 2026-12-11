@@ -692,6 +692,8 @@ export default class HHCthulhumancerActorImporter {
       system: cthulhumancerData.system ?? {},
       items: skills.concat(items, gear)
     }
+    // The export turns this off, and the system lowers maximum Sanity as Cthulhu Mythos rises only while it is on
+    foundry.utils.setProperty(actorData, 'system.attribs.san.auto', true)
     if (typeof cthulhumancerData.img === 'string' && cthulhumancerData.img !== '') {
       actorData.img = cthulhumancerData.img
     }
